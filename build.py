@@ -15,7 +15,7 @@ EMAIL = "flynn.werner.dev@gmail.com"
 
 # Terms of use describe Block, Report and moderation, which arrive with the Phase 3 app build (launch plan).
 # Until then the terms page is not published, and text that depends on it is left out of the other pages.
-PUBLISH_TERMS = False
+PUBLISH_TERMS = True
 NEEDS_PHASE_3 = ["(terms.md)", "Someone is bothering me"]
 
 PAGES = {  # Markdown file -> address
