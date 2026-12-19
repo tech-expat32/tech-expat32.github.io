@@ -30,6 +30,7 @@ LINKS = {
     "delete-account.md": "/delete-account/",
     "terms.md": "/terms/",
     "https://tech-expat32.github.io/kotodama-legal/privacy/": "/privacy/",
+    "https://kotodama.study/privacy/": "/privacy/",
 }
 DESCRIPTIONS = {
     "privacy": "What personal data the Kotodama app uses, why, where it is kept and what rights you have.",
