@@ -54,8 +54,7 @@ def footer() -> str:
     nav_html = "".join(f'<a href="{href}">{label}</a>' for href, label in links)
     return (
         '<footer class="site-footer"><div class="wrap">'
-        "<p>Kotodama is made by one person in Switzerland. It is not affiliated with the JLPT or with the makers of "
-        "the films and series in the app. © 2026 Flynn Werner</p>"
+        "<p>Kotodama is an independent Japanese-learning app made by Flynn Werner in Switzerland. © 2026 Flynn Werner</p>"
         f'<nav aria-label="Footer">{nav_html}</nav>'
         "</div></footer>"
     )
