@@ -6,11 +6,13 @@ Reads the landing page from src/home.html and the legal pages from ../../09_Lega
 """
 import html
 import re
+import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LEGAL = HERE.parent.parent / "09_Legal"
 OUT = HERE / "docs"
+PRINTABLES_SRC = HERE.parent.parent / "00_App" / "exports" / "printables"  # from 00_App/scripts/build-printables.mjs
 EMAIL = "flynn.werner.dev@gmail.com"
 
 # Terms of use describe Block, Report and moderation, which arrive with the Phase 3 app build (launch plan).
@@ -40,14 +42,24 @@ DESCRIPTIONS = {
 }
 
 
+PRINTABLES = [  # file name, title, Japanese title, what is on it
+    ("weekdays", "Days of the week", "曜日", "Monday to Sunday, with the kanji each day is named after."),
+    ("days-of-the-month", "Days of the month", "日付", "All 31 dates. The 13 with their own reading are coloured."),
+    ("months", "Months of the year", "月", "January to December, and the three that catch people out."),
+    ("kosoado", "This, that and which", "こそあど", "これ, この, ここ, こちら and こう, near me, near you and far away."),
+    ("questions", "Useful questions", "質問", "18 questions for travel and small talk, with furigana."),
+    ("countries", "Countries and regions", "国", "25 names, each with a picture."),
+]
+
+
 def nav(current: str) -> str:
-    items = [("privacy", "Privacy"), ("support", "Support")]
+    items = [("printables", "Printables"), ("privacy", "Privacy"), ("support", "Support")]
     here = ' aria-current="page"'
     return "".join(f'<a href="/{slug}/"{here if slug == current else ""}>{label}</a>' for slug, label in items)
 
 
 def footer() -> str:
-    links = [("/privacy/", "Privacy policy")]
+    links = [("/printables/", "Printables"), ("/privacy/", "Privacy policy")]
     if PUBLISH_TERMS:
         links.append(("/terms/", "Terms of use"))
     links += [("/support/", "Support"), ("/delete-account/", "Delete your account"), (f"mailto:{EMAIL}", "Contact")]
@@ -185,6 +197,44 @@ def write(rel: str, content: str):
     print("wrote", path.relative_to(HERE))
 
 
+def preview(name: str, title: str) -> str:
+    return (f'<img src="/printables/{name}.webp" width="794" height="1123" loading="lazy" '
+            f'alt="Preview of the page {html.escape(title)}">')
+
+
+def printables():
+    """Copies the PDFs and previews when the app folder has them (docs/ keeps the last copy otherwise)."""
+    folder = OUT / "printables"
+    folder.mkdir(parents=True, exist_ok=True)
+    for file in ["kotodama-printables.pdf"] + [f"{p[0]}.{ext}" for p in PRINTABLES for ext in ("pdf", "webp")]:
+        if (PRINTABLES_SRC / file).exists():
+            shutil.copyfile(PRINTABLES_SRC / file, folder / file)
+        if not (folder / file).exists():
+            raise SystemExit(f"{file} is missing: run node scripts/build-printables.mjs in 00_App")
+
+    cards = "".join(
+        f'<li class="sheet"><a class="paper" href="/printables/{name}.pdf">{preview(name, title)}</a>'
+        f'<h2>{title} <span lang="ja">{ja}</span></h2><p>{text}</p>'
+        f'<a class="get" href="/printables/{name}.pdf" download="kotodama-{name}.pdf" '
+        f'aria-label="Download {html.escape(title)} as a PDF">Download PDF</a></li>'
+        for name, title, ja, text in PRINTABLES)
+    size = (folder / "kotodama-printables.pdf").stat().st_size / 1e6
+    write("printables/index.html", page(
+        "Free Japanese printables · Kotodama",
+        "Free A4 pages to print: Japanese weekdays, dates, months, countries, useful questions and kosoado, with kana, "
+        "romaji and English.",
+        f'''<div class="wrap printables">
+<p class="kanji" lang="ja">印刷</p>
+<h1>Japanese pages to print</h1>
+<p class="lede">Six A4 pages for your wall, your desk or your class. Each has the Japanese, the reading, romaji and
+English. Free, no sign-up.</p>
+<p><a class="button" href="/printables/kotodama-printables.pdf" download>Download all six ({size:.1f} MB)</a></p>
+<ul class="sheets">{cards}</ul>
+<p class="hint">Printing on US Letter? Choose “Fit to page” in the print window.</p>
+</div>''',
+        "printables", "/printables/"))
+
+
 def main():
     home = (HERE / "src" / "home.html").read_text(encoding="utf-8")
     write("index.html", page(
@@ -202,6 +252,7 @@ def main():
         title, body = markdown((LEGAL / md).read_text(encoding="utf-8"))
         write(f"{slug}/index.html", page(title, DESCRIPTIONS[slug], f'<article class="doc">\n{body}\n</article>',
                                          slug, f"/{slug}/"))
+    printables()
     write("404.html", page(
         "Page not found · Kotodama", "This page does not exist.",
         '<div class="notfound"><p class="kanji" lang="ja">迷子</p><h1>Page not found</h1>'
@@ -209,7 +260,7 @@ def main():
     ))
     for name in ["robots.txt"]:
         write(name, "User-agent: *\nAllow: /\nSitemap: https://kotodama.study/sitemap.xml\n")
-    urls = ["/"] + [f"/{s}/" for s in PAGES.values() if s != "terms" or PUBLISH_TERMS]
+    urls = ["/", "/printables/"] + [f"/{s}/" for s in PAGES.values() if s != "terms" or PUBLISH_TERMS]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>https://kotodama.study{u}</loc></url>\n" for u in urls) + "</urlset>\n")

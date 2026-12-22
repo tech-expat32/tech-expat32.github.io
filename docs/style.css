@@ -88,6 +88,22 @@ img { max-width: 100%; display: block; }
 .privacy-box h2 { margin-top: 0; }
 .privacy-box p { margin: 0 0 10px; color: var(--muted); }
 
+/* Printables */
+.printables { padding-top: 48px; }
+.printables h1 { font-size: clamp(2rem, 4.5vw, 2.8rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 16px; }
+.printables .lede { font-size: 1.15rem; color: var(--muted); margin: 0 0 24px; max-width: 36em; }
+.button { display: inline-block; background: #e11d48; color: #fff; text-decoration: none; font-weight: 600; border-radius: 999px; padding: 12px 24px; }
+.button:hover { background: #be123c; }
+.sheets { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 28px; }
+.sheet h2 { font-size: 1.1rem; margin: 16px 0 4px; }
+.sheet h2 span { font-family: var(--serif-jp); font-weight: 400; color: var(--accent); margin-left: 4px; }
+.sheet p { margin: 0; color: var(--muted); font-size: .95rem; }
+.sheet .get { display: inline-block; padding: 10px 0; font-weight: 600; font-size: .95rem; }
+.paper { display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.paper img { width: 100%; height: auto; }
+.paper-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.hint { color: var(--muted); font-size: .95rem; margin: 32px 0 0; }
+
 /* Legal pages */
 .doc { max-width: 740px; margin: 0 auto; padding: 48px 24px 0; }
 .doc h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; letter-spacing: -.01em; }
@@ -108,13 +124,21 @@ img { max-width: 100%; display: block; }
   .hero .phone { max-width: 260px; transform: none; }
   .features { grid-template-columns: 1fr 1fr; }
   .gallery { grid-template-columns: 1fr 1fr; }
+  .sheets { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
   body { font-size: 16px; }
   .site-nav { gap: 14px; font-size: .9rem; }
   .features { grid-template-columns: 1fr; }
   .gallery { gap: 16px; }
+  .sheets { grid-template-columns: 1fr; }
+  .paper-row { gap: 10px; }
+  .paper-row .paper { border-radius: 6px; }
   .privacy-box { grid-template-columns: 1fr; padding: 24px; }
+}
+@media (max-width: 440px) {
+  .site-header .wrap { flex-wrap: wrap; gap: 0 16px; padding-top: 12px; padding-bottom: 4px; }
+  .site-nav { width: 100%; gap: 24px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero .phone { transition: transform .4s ease; }
